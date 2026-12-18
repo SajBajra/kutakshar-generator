@@ -1,0 +1,110 @@
+@font-face {
+  font-family: "Nithya Ranjana DU";
+  src: url("./assets/NithyaRanjanaDU-subset.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f7f3ea;
+  color: #17201e;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button, textarea, input { font: inherit; }
+
+button {
+  border: 1px solid #c9beb0;
+  background: #fffdf8;
+  color: #17201e;
+  border-radius: 8px;
+  padding: 8px 11px;
+  cursor: pointer;
+}
+button:hover { border-color: #109489; color: #0b6f66; }
+button.primary { background: #109489; border-color: #109489; color: white; font-weight: 700; }
+button.primary:hover { background: #0b7d73; color: white; }
+
+.app { max-width: 1440px; margin: 0 auto; padding: 28px; }
+.topbar {
+  display: flex; justify-content: space-between; gap: 32px; align-items: end;
+  border-bottom: 3px solid #109489; padding-bottom: 18px; margin-bottom: 22px;
+}
+.eyebrow { margin: 0 0 6px; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 800; color: #0b7d73; }
+h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(38px, 6vw, 72px); line-height: .95; font-weight: 500; }
+.top-note { max-width: 430px; margin: 0; color: #52615d; line-height: 1.55; }
+
+.workspace { display: grid; grid-template-columns: minmax(340px, 470px) 1fr; gap: 22px; align-items: start; }
+.panel { background: #fffdf8; border: 1px solid #ddd2c2; border-radius: 14px; padding: 20px; }
+.controls { max-height: calc(100vh - 150px); overflow: auto; position: sticky; top: 20px; }
+.preview-panel { min-height: 720px; }
+h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .09em; margin: 26px 0 10px; color: #33413d; }
+.field-label { display: block; font-weight: 800; margin-bottom: 8px; }
+textarea {
+  width: 100%; border: 1px solid #c9beb0; border-radius: 10px; padding: 12px;
+  background: white; resize: vertical; line-height: 1.45;
+}
+textarea:focus { outline: 2px solid #109489; border-color: transparent; }
+.hint { color: #68756f; font-size: 13px; line-height: 1.5; }
+code { background: #eee7da; padding: 1px 5px; border-radius: 4px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.chip { display: flex; align-items: center; gap: 8px; padding: 6px 10px; }
+.chip.selected { border-color: #d97706; box-shadow: inset 0 0 0 1px #d97706; }
+.chip-dev { font-family: "Nithya Ranjana DU", serif; font-size: 24px; line-height: 1; color: #109489; }
+.empty { color: #68756f; }
+
+.button-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.button-row.wrap { margin-bottom: 8px; }
+.reference { margin: 16px 0 0; border: 1px solid #ddd2c2; border-radius: 10px; padding: 12px; background: white; }
+.reference img { display: block; max-width: 220px; margin: 0 auto; }
+.reference figcaption { color: #68756f; font-size: 13px; line-height: 1.45; margin-top: 10px; }
+
+.preset-list { display: grid; gap: 8px; }
+.preset-list button { text-align: left; display: flex; flex-direction: column; gap: 2px; }
+.preset-list span { color: #68756f; font-size: 13px; }
+
+.slider-row { display: grid; grid-template-columns: 138px 1fr 44px; gap: 10px; align-items: center; margin: 11px 0; font-size: 14px; }
+.slider-row output { text-align: right; font-variant-numeric: tabular-nums; color: #52615d; }
+input[type="range"] { accent-color: #109489; width: 100%; }
+.check-row { display: flex; gap: 9px; align-items: center; margin: 16px 0; }
+.color-grid { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; }
+.color-grid label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+input[type="color"] { width: 54px; height: 38px; border: 1px solid #c9beb0; border-radius: 8px; background: white; padding: 3px; }
+
+.palette { display: flex; flex-wrap: wrap; gap: 6px; }
+.palette button { padding: 6px 8px; font-size: 13px; }
+
+.preview-head { display: flex; justify-content: space-between; gap: 18px; align-items: start; flex-wrap: wrap; }
+.preview-head h2 { margin-top: 0; }
+.preview-head p { margin: 4px 0 0; color: #68756f; }
+.preview-stage {
+  margin-top: 18px; min-height: 620px; display: grid; place-items: center;
+  background:
+    linear-gradient(45deg, #eee7da 25%, transparent 25%),
+    linear-gradient(-45deg, #eee7da 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #eee7da 75%),
+    linear-gradient(-45deg, transparent 75%, #eee7da 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  border: 1px solid #ddd2c2; border-radius: 12px; padding: 28px;
+}
+.kutakshar-svg { display: block; width: min(430px, 100%); max-height: 760px; height: auto; filter: drop-shadow(0 10px 24px rgba(23,32,30,.12)); }
+.kutakshar-svg text { font-family: "Nithya Ranjana DU", serif; }
+.status { color: #0b6f66; font-weight: 700; }
+.footnote { color: #68756f; line-height: 1.55; font-size: 13px; }
+
+@media (max-width: 920px) {
+  .app { padding: 16px; }
+  .topbar { display: block; }
+  .top-note { margin-top: 12px; }
+  .workspace { grid-template-columns: 1fr; }
+  .controls { position: static; max-height: none; order: 2; }
+  .preview-panel { order: 1; min-height: auto; }
+  .preview-stage { min-height: 480px; padding: 16px; }
+  .slider-row { grid-template-columns: 118px 1fr 40px; }
+}
