@@ -126,7 +126,7 @@ function stemPoints(item: KutaksharLayout['items'][number], style: BackboneStyle
   const point = style === 'classic' ? 5 : 10;
   if (style === 'interwoven') {
     const start = item.stemTop + (item.indexInWord === 1 ? 34 : 0);
-    return `${x},${start} ${x + width},${start + 4} ${x + width},${item.stemBottom - 10} ${x + width + 4},${item.stemBottom} ${x},${item.stemBottom - 8}`;
+    return `${x},${start + (item.indexInWord === 1 ? 6 : 0)} ${x + width},${start} ${x + width},${item.stemBottom - 12} ${x + width + 6},${item.stemBottom} ${x},${item.stemBottom - 6}`;
   }
   return `${x},${item.stemTop} ${x + width},${item.stemTop} ${x + width},${item.stemBottom - point} ${x + width / 2},${item.stemBottom} ${x},${item.stemBottom - point}`;
 }
@@ -164,6 +164,11 @@ function KutaksharSvg({
                 height={420} />
             </clipPath>
           ))}
+          {layout.items.filter((item) => item.indexInWord === 0).map((item) => (
+            <clipPath key={`head-clip-${item.index}`} id={`kutakshar-head-clip-${item.index}`}>
+              <rect x={item.bbox.x - 24} y={item.stemTop - 6} width={item.stemX + 30 - item.bbox.x + 24} height={18} />
+            </clipPath>
+          ))}
         </defs>
       )}
       {backgroundImage && (
@@ -175,8 +180,13 @@ function KutaksharSvg({
           opacity={backgroundImage ? 0.18 : 1} />
       )}
       {settings.backboneStyle === 'interwoven' && layout.items.filter((item) => item.indexInWord === 0).map((item) => (
-        <path key={`iw-head-${item.index}`} fill={item.color}
-          d={`M ${item.bbox.x} ${item.stemTop + 11} Q ${item.bbox.x} ${item.stemTop + 2} ${item.bbox.x + 10} ${item.stemTop} L ${item.stemX + 8} ${item.stemTop} L ${item.stemX + 8} ${item.stemTop + 11} L ${item.bbox.x + 14} ${item.stemTop + 11} Q ${item.bbox.x + 8} ${item.stemTop + 16} ${item.bbox.x} ${item.stemTop + 11} Z`} />
+        <g key={`iw-head-${item.index}`} clipPath={`url(#kutakshar-head-clip-${item.index})`}>
+          <text x="0" y="0" textAnchor="end" fontSize={FONT_SIZE} fill={item.color}
+            style={{ fontFeatureSettings: feature }}
+            transform={`translate(${item.xRight} ${item.baseline}) scale(${settings.squeeze * item.scale} ${settings.stretch * item.scale})`}>
+            {item.syllable.devanagari}
+          </text>
+        </g>
       ))}
       {settings.backboneStyle === 'interwoven' && layout.items.filter((item) => item.indexInWord === 0).map((item) => (
         <polygon key={`iw-left-stem-${item.index}`} fill={item.color}

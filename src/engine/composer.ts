@@ -149,7 +149,7 @@ export function layoutKutakshar(
         baseline = HEAD_ABOVE_BASELINE + offset.y;
         inlineCursor += Math.max(2, settings.columnGap * 0.22);
       } else {
-        xRight = (settings.layoutMode === 'columns' ? columnOrigin : towerRight) + indexInWord * settings.diagonal + offset.x;
+        xRight = (settings.layoutMode === 'columns' ? columnOrigin : towerRight) + indexInWord * settings.diagonal + offset.x + (settings.backboneStyle === 'interwoven' ? Math.max(0, widths[index] - 62) * 0.55 : 0);
         baseline = yCursor + offset.y;
         const next = syllables[indexes[indexInWord + 1]];
         const factor = settings.autoSpacing && next ? spacingFactor(next, widths[indexes[indexInWord + 1]]) : 1;
