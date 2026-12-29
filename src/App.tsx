@@ -189,26 +189,31 @@ function KutaksharSvg({
         <rect x="0" y="0" width={layout.width} height={layout.height} fill={settings.background}
           opacity={backgroundImage ? 0.18 : 1} />
       )}
-      {settings.backboneStyle === 'interwoven' && layout.items.filter((item) => item.indexInWord === 0).map((item) => (
-        <g key={`iw-head-${item.index}`} clipPath={`url(#kutakshar-head-clip-${item.index})`}>
-          <text x="0" y="0" textAnchor="end" fontSize={FONT_SIZE} fill={item.color}
-            style={{ fontFeatureSettings: feature }}
-            transform={`translate(${item.xRight} ${item.baseline}) scale(${settings.squeeze * item.scale} ${settings.stretch * item.scale})`}>
-            {item.syllable.devanagari}
-          </text>
-        </g>
-      ))}
-      {settings.backboneStyle === 'interwoven' && layout.items.filter((item) => item.indexInWord === 0).map((item) => (
-        <polygon key={`iw-left-stem-${item.index}`} fill={item.color}
-          points={`${item.xRight - 15},${item.stemTop + 11} ${item.xRight - 5},${item.stemTop + 11} ${item.xRight - 5},${item.stemBottom - 8} ${item.xRight + 2},${item.stemBottom} ${item.xRight - 15},${item.stemBottom - 8}`} />
-      ))}
-      {layout.items.filter((item) => item.stemVisible && (settings.backboneStyle !== 'interwoven' || item.indexInWord < 2)).map((item) => (
+      {layout.items.filter((item) => item.stemVisible && settings.backboneStyle !== 'interwoven').map((item) => (
         <g key={`stem-${item.index}`} data-animated-index={item.index} className={animated ? 'animated-part' : undefined}
           style={animated ? { animationDelay: `${item.index * 0.12}s` } : undefined}>
           <polygon points={stemPoints(item, settings.backboneStyle)} fill={item.color} />
           {settings.backboneStyle === 'double' && (
             <polygon points={stemPoints(item, settings.backboneStyle, -11)} fill={item.color} opacity="0.72" />
           )}
+        </g>
+      ))}
+      {settings.backboneStyle === 'interwoven' && buildUnits(layout).map((unit) => (
+        <g key={`unit-${unit.wordIndex}`} className="kutakshar-unit">
+          {unit.stems.map((stem, i) => (
+            <polygon key={`unit-stem-${i}`} fill={unit.color}
+              points={stem.foot
+                ? `${stem.x},${stem.top + 6} ${stem.x + stem.width},${stem.top} ${stem.x + stem.width},${stem.bottom - 10} ${stem.x + stem.width + 6},${stem.bottom} ${stem.x},${stem.bottom - 5}`
+                : `${stem.x},${stem.top} ${stem.x + stem.width},${stem.top} ${stem.x + stem.width},${stem.bottom} ${stem.x},${stem.bottom}`} />
+          ))}
+          <g clipPath={`url(#kutakshar-head-clip-${unit.head.item.index})`}>
+            {bankParts(unit.head.item.syllable.devanagari)?.map((part) => {
+              const axis = unit.head.item.xRight - 15;
+              const ox = axis - stemLeftUnits(bankParts(unit.head.item.syllable.devanagari)![0].glyph) * 0.1;
+              return <path key={`unit-head-${part.name}`} d={part.glyph.d} fill={unit.color} fillRule="evenodd"
+                transform={`translate(${ox} ${unit.head.item.baseline}) scale(0.1 -0.1)`} />;
+            })}
+          </g>
         </g>
       ))}
       {layout.headBars.map((bar, index) => (
