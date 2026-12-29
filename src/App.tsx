@@ -34,7 +34,7 @@ interface SavedProject extends ProjectState {
 }
 
 const CLEAN_STACKED: Partial<KutaksharSettings> = {
-  step: 56, diagonal: 0, stretch: 1.5, squeeze: 0.95, stemLength: 90, stemStagger: 0,
+  step: 56, diagonal: 0, stretch: 1.35, squeeze: 0.9, stemLength: 90, stemStagger: 0,
   columnGap: 42, autoSpacing: false, backboneStyle: 'interwoven', glyphSet: 'standard',
   headBar: false, color: '#6d1028', background: '#fffaf0',
 };
@@ -122,10 +122,10 @@ function downloadBlob(blob: Blob, filename: string) {
 
 function stemPoints(item: KutaksharLayout['items'][number], style: BackboneStyle, shift = 0): string {
   const x = item.stemX + shift;
-  const width = style === 'interwoven' ? 7 : style === 'classic' ? 7 : 5.5;
+  const width = style === 'interwoven' ? 9 : style === 'classic' ? 7 : 5.5;
   const point = style === 'classic' ? 5 : 10;
   if (style === 'interwoven') {
-    const start = item.stemTop + (item.indexInWord === 1 ? -6 : 0);
+    const start = item.stemTop + (item.indexInWord === 1 ? 20 : 0);
     return `${x},${start} ${x + width},${start + 4} ${x + width},${item.stemBottom - 10} ${x + width + 4},${item.stemBottom} ${x},${item.stemBottom - 8}`;
   }
   return `${x},${item.stemTop} ${x + width},${item.stemTop} ${x + width},${item.stemBottom - point} ${x + width / 2},${item.stemBottom} ${x},${item.stemBottom - point}`;
@@ -159,9 +159,9 @@ function KutaksharSvg({
         <defs>
           {layout.items.map((item) => (
             <clipPath key={`clip-${item.index}`} id={`kutakshar-clip-${item.index}`}>
-              <rect x={item.bbox.x - 24} y={item.stemTop + (item.indexInWord === 0 ? 20 : 40)}
-                width={Math.max(20, item.xRight - item.bbox.x + (item.indexInWord === 1 ? 42 : 12))}
-                height={(item.indexInWord === Math.max(...layout.items.filter((i) => i.wordIndex === item.wordIndex).map((i) => i.indexInWord)) ? 420 : settings.step + 58) - (item.indexInWord === 0 ? 20 : 40)} />
+              <rect x={item.bbox.x - 24} y={item.stemTop + (item.indexInWord === 0 ? 14 * settings.stretch : 16 * settings.stretch)}
+                width={Math.max(20, item.xRight - item.bbox.x + (item.indexInWord === 1 ? 42 : 24))}
+                height={420} />
             </clipPath>
           ))}
         </defs>
@@ -176,11 +176,7 @@ function KutaksharSvg({
       )}
       {settings.backboneStyle === 'interwoven' && layout.items.filter((item) => item.indexInWord === 0).map((item) => (
         <path key={`iw-head-${item.index}`} fill={item.color}
-          d={`M ${item.bbox.x} ${item.stemTop + 11} Q ${item.bbox.x + 2} ${item.stemTop} ${item.bbox.x + 18} ${item.stemTop} L ${item.stemX + 8} ${item.stemTop} L ${item.stemX + 8} ${item.stemTop + 11} L ${item.bbox.x + 18} ${item.stemTop + 11} Q ${item.bbox.x + 10} ${item.stemTop + 16} ${item.bbox.x} ${item.stemTop + 11} Z`} />
-      ))}
-      {settings.backboneStyle === 'interwoven' && layout.items.filter((item) => item.indexInWord === 0).map((item) => (
-        <polygon key={`iw-left-stem-${item.index}`} fill={item.color}
-          points={`${item.xRight - 12},${item.stemTop + 11} ${item.xRight - 4},${item.stemTop + 11} ${item.xRight - 4},${item.stemBottom - 8} ${item.xRight + 3},${item.stemBottom} ${item.xRight - 12},${item.stemBottom - 8}`} />
+          d={`M ${item.bbox.x} ${item.stemTop + 11} Q ${item.bbox.x} ${item.stemTop + 2} ${item.bbox.x + 10} ${item.stemTop} L ${item.stemX + 8} ${item.stemTop} L ${item.stemX + 8} ${item.stemTop + 11} L ${item.bbox.x + 14} ${item.stemTop + 11} Q ${item.bbox.x + 8} ${item.stemTop + 16} ${item.bbox.x} ${item.stemTop + 11} Z`} />
       ))}
       {layout.items.filter((item) => item.stemVisible && (settings.backboneStyle !== 'interwoven' || item.indexInWord < 2)).map((item) => (
         <g key={`stem-${item.index}`} data-animated-index={item.index} className={animated ? 'animated-part' : undefined}
