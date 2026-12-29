@@ -34,7 +34,7 @@ interface SavedProject extends ProjectState {
 }
 
 const CLEAN_STACKED: Partial<KutaksharSettings> = {
-  step: 56, diagonal: 0, stretch: 1.1, squeeze: 0.95, stemLength: 90, stemStagger: 0,
+  step: 51, diagonal: 0, stretch: 1.0, squeeze: 1.0, stemLength: 90, stemStagger: 0,
   columnGap: 42, autoSpacing: false, backboneStyle: 'interwoven', glyphSet: 'standard',
   headBar: false, color: '#6d1028', background: '#fffaf0',
 };
@@ -120,12 +120,22 @@ function downloadBlob(blob: Blob, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+
+type BankGlyph = { d: string; adv: number; bounds: [number, number, number, number] | null };
+const BANK = glyphBank as unknown as { glyphs: Record<string, BankGlyph>; syllables: Record<string, string[]> };
+function bankParts(devanagari: string) {
+  const names = BANK.syllables[devanagari];
+  if (!names) return null;
+  return names.map((name, i) => ({ name, glyph: BANK.glyphs[name], matra: i > 0 }));
+}
+function stemLeftUnits(glyph: BankGlyph) { return glyph.adv < 560 ? glyph.adv - 155 : glyph.adv - 335; }
+
 function stemPoints(item: KutaksharLayout['items'][number], style: BackboneStyle, shift = 0): string {
   const x = item.stemX + shift;
   const width = style === 'interwoven' ? 10 : style === 'classic' ? 7 : 5.5;
   const point = style === 'classic' ? 5 : 10;
   if (style === 'interwoven') {
-    const start = item.stemTop + (item.indexInWord === 1 ? 34 : 0);
+    const start = item.stemTop + (item.indexInWord === 1 ? 21 : 0);
     return `${x},${start + (item.indexInWord === 1 ? 6 : 0)} ${x + width},${start} ${x + width},${item.stemBottom - 12} ${x + width + 6},${item.stemBottom} ${x},${item.stemBottom - 6}`;
   }
   return `${x},${item.stemTop} ${x + width},${item.stemTop} ${x + width},${item.stemBottom - point} ${x + width / 2},${item.stemBottom} ${x},${item.stemBottom - point}`;
@@ -215,13 +225,22 @@ function KutaksharSvg({
               width={item.bbox.width + 10} height={item.bbox.height + 6} fill="none"
               stroke="#d97706" strokeWidth="1.5" strokeDasharray="5 5" />
           )}
-          <g mask={settings.backboneStyle === 'interwoven' ? `url(#kutakshar-mask-${item.index})` : undefined}>
+          {settings.backboneStyle === 'interwoven' && bankParts(item.syllable.devanagari) ? (
+            <g mask={`url(#kutakshar-mask-${item.index})`}>
+              {bankParts(item.syllable.devanagari)!.map((part) => {
+                const axis = item.xRight - 15;
+                const ox = axis - stemLeftUnits(bankParts(item.syllable.devanagari)![0].glyph) * 0.1 + (part.matra ? 2 : 0);
+                return <path key={part.name} d={part.glyph.d} fill={item.color} fillRule="evenodd"
+                  transform={`translate(${ox} ${item.baseline + (part.matra ? 0.9 : 0)}) scale(0.1 -0.1)`} />;
+              })}
+            </g>
+          ) : (
           <text x="0" y="0" textAnchor="end" fontSize={FONT_SIZE} fill={item.color}
             style={{ fontFeatureSettings: feature }}
             transform={`translate(${item.xRight} ${item.baseline}) rotate(${item.rotation}) scale(${settings.squeeze * item.scale} ${settings.stretch * item.scale})`}>
             {item.syllable.devanagari}
           </text>
-          </g>
+          )}
         </g>
       ))}
     </svg>

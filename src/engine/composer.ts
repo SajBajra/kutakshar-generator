@@ -159,7 +159,7 @@ export function layoutKutakshar(
       const stemTop = baseline - HEAD_ABOVE_BASELINE * (settings.backboneStyle === 'interwoven' ? settings.stretch : 1) + 4;
       const stemLength =
         settings.backboneStyle === 'interwoven'
-          ? Math.max(120, (indexes.length - indexInWord) * settings.step + 54)
+          ? Math.max(120, (indexes.length - indexInWord) * settings.step + 30)
           : settings.layoutMode === 'inline'
           ? Math.min(settings.stemLength, 118)
           : Math.max(54, settings.stemLength - indexInWord * settings.stemStagger);
