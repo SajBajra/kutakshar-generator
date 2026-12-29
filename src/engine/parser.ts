@@ -2,9 +2,21 @@ export interface Syllable {
   roman: string;
   devanagari: string;
   kind: 'syllable' | 'vowel' | 'final-consonant' | 'om';
+  wordIndex: number;
+  source: string;
+}
+
+export type WordGrouping = 'auto' | 'syllables' | 'words';
+
+export interface ParseDiagnostic {
+  level: 'info' | 'warning';
+  message: string;
 }
 
 const CONSONANTS: Record<string, string[]> = {
+  ngh: ['ङ', 'घ'],
+  shn: ['ष', 'ण'],
+  shm: ['ष', 'म'],
   ksh: ['क', 'ष'],
   jny: ['ज', 'ञ'],
   gy: ['ज', 'ञ'],
@@ -88,16 +100,16 @@ function matchAt(word: string, index: number, keys: string[]): string | null {
   return null;
 }
 
-function parseRomanWord(rawWord: string): Syllable[] {
+function parseRomanWord(rawWord: string, wordIndex = 0): Syllable[] {
   const word = rawWord.toLowerCase();
   if (word === 'om' || word === 'aum' || word === 'ॐ') {
-    return [{ roman: 'om', devanagari: 'ॐ', kind: 'om' }];
+    return [{ roman: 'om', devanagari: 'ॐ', kind: 'om', wordIndex, source: rawWord }];
   }
   if (word === 'hum' || word === 'hūṃ' || word === 'hung') {
-    return [{ roman: 'hum', devanagari: 'हुं', kind: 'syllable' }];
+    return [{ roman: 'hum', devanagari: 'हुं', kind: 'syllable', wordIndex, source: rawWord }];
   }
   if (word === 'sam' || word === 'saṃ') {
-    return [{ roman: 'sam', devanagari: 'सं', kind: 'syllable' }];
+    return [{ roman: 'sam', devanagari: 'सं', kind: 'syllable', wordIndex, source: rawWord }];
   }
 
   const result: Syllable[] = [];
@@ -118,7 +130,7 @@ function parseRomanWord(rawWord: string): Syllable[] {
         roman += 'ḥ';
         i += 1;
       }
-      result.push({ roman, devanagari, kind: 'vowel' });
+      result.push({ roman, devanagari, kind: 'vowel', wordIndex, source: rawWord });
       continue;
     }
 
@@ -170,10 +182,10 @@ function parseRomanWord(rawWord: string): Syllable[] {
         roman += 'ḥ';
         i += 1;
       }
-      result.push({ roman, devanagari, kind: 'syllable' });
+      result.push({ roman, devanagari, kind: 'syllable', wordIndex, source: rawWord });
     } else if (finalConsonant) {
       devanagari += HALANT;
-      result.push({ roman, devanagari, kind: 'final-consonant' });
+      result.push({ roman, devanagari, kind: 'final-consonant', wordIndex, source: rawWord });
     }
   }
 
@@ -181,24 +193,61 @@ function parseRomanWord(rawWord: string): Syllable[] {
 }
 
 const DEVANAGARI_AKSHARA =
-  /ॐ|(?:[क-ह](?:्[क-ह])*[ािीुूृॢेैोौ]?[ंः]?|[अ-औ][ंः]?|[०-९])/g;
+  /ॐ|[।॥]|(?:[क-ह\u0958-\u095F]़?(?:्[\u200c\u200d]?[क-ह\u0958-\u095F]़?)*(?:्(?![क-ह\u0958-\u095F]))?[ािीुूृॢॣेैोौॉॅ]?[ँंः]?|[अ-औऋॡ][ँंः]?|[०-९])/g;
 
-function parseDevanagari(input: string): Syllable[] {
+function parseDevanagari(input: string, wordIndex = 0): Syllable[] {
   return (input.match(DEVANAGARI_AKSHARA) ?? []).map((devanagari) => ({
     roman: devanagari,
     devanagari,
-    kind: devanagari === 'ॐ' ? 'om' : 'syllable',
+    kind: devanagari === 'ॐ' ? 'om' : devanagari.endsWith(HALANT) ? 'final-consonant' : 'syllable',
+    wordIndex,
+    source: input,
   }));
 }
 
-export function parseInput(input: string): Syllable[] {
+export function parseInput(input: string, grouping: WordGrouping = 'auto'): Syllable[] {
   const trimmed = input.trim();
   if (!trimmed) return [];
-  if (/[\u0900-\u097F]/.test(trimmed)) return parseDevanagari(trimmed);
-  return trimmed
-    .split(/[\s\-_/|]+/)
-    .filter(Boolean)
-    .flatMap(parseRomanWord);
+  const words = trimmed.split(/[\s\-_/|]+/).filter(Boolean);
+  const spacesAreWords =
+    grouping === 'words' ||
+    (grouping === 'auto' &&
+      words.length > 1 &&
+      (words.some((word) => /[\u0900-\u097F]/.test(word)) || words.some((word) => word.length >= 4)));
+  return words.flatMap((word, index) => {
+    const wordIndex = spacesAreWords ? index : 0;
+    return /[\u0900-\u097F]/.test(word) ? parseDevanagari(word, wordIndex) : parseRomanWord(word, wordIndex);
+  });
+}
+
+export function diagnoseInput(input: string, syllables = parseInput(input)): ParseDiagnostic[] {
+  const diagnostics: ParseDiagnostic[] = [];
+  const lower = input.toLowerCase();
+  if (!input.trim()) return [{ level: 'info', message: 'Type a name, word or syllable sequence to begin.' }];
+  if (/cha/.test(lower)) diagnostics.push({ level: 'warning', message: 'cha is read as छ. Use ca for च.' });
+  if (/[a-z]m(\s|$)/.test(lower) && !/(om|hum|sam)(\s|$)/.test(lower)) {
+    diagnostics.push({ level: 'warning', message: 'A final m becomes म्. Use ṃ for anusvara, for example saṃ.' });
+  }
+  if (/[^\s\-_/|a-zāīūṛḷṅñṭḍṇśṣṃṁḥ\u0900-\u097F]/i.test(input)) {
+    diagnostics.push({ level: 'warning', message: 'Some unsupported characters were ignored.' });
+  }
+  const words = new Set(syllables.map((s) => s.wordIndex)).size;
+  if (words > 1) diagnostics.push({ level: 'info', message: `${words} words detected. Columns layout keeps each word as its own tower.` });
+  if (syllables.length > 9) diagnostics.push({ level: 'info', message: 'Long sequence: try Columns or Auto-compose to avoid an overly tall tower.' });
+  if (syllables.some((s) => s.devanagari.includes(HALANT))) {
+    diagnostics.push({ level: 'info', message: 'Conjunct or halant forms detected and kept inside their syllable.' });
+  }
+  return diagnostics;
+}
+
+export function devanagariReading(syllables: Syllable[]): string {
+  const words = new Map<number, string[]>();
+  for (const syllable of syllables) {
+    const list = words.get(syllable.wordIndex) ?? [];
+    list.push(syllable.devanagari);
+    words.set(syllable.wordIndex, list);
+  }
+  return [...words.values()].map((parts) => parts.join('')).join(' ');
 }
 
 export const PALETTE = [

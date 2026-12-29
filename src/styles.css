@@ -93,7 +93,7 @@ input[type="color"] { width: 54px; height: 38px; border: 1px solid #c9beb0; bord
   background-position: 0 0, 0 12px, 12px -12px, -12px 0;
   border: 1px solid #ddd2c2; border-radius: 12px; padding: 28px;
 }
-.kutakshar-svg { display: block; width: min(430px, 100%); max-height: 760px; height: auto; filter: drop-shadow(0 10px 24px rgba(23,32,30,.12)); }
+.kutakshar-svg { display: block; width: min(430px, 100%); height: min(760px, 72vh); filter: drop-shadow(0 10px 24px rgba(23,32,30,.12)); }
 .kutakshar-svg text { font-family: "Nithya Ranjana DU", serif; }
 .status { color: #0b6f66; font-weight: 700; }
 .footnote { color: #68756f; line-height: 1.55; font-size: 13px; }
@@ -107,4 +107,35 @@ input[type="color"] { width: 54px; height: 38px; border: 1px solid #c9beb0; bord
   .preview-panel { order: 1; min-height: auto; }
   .preview-stage { min-height: 480px; padding: 16px; }
   .slider-row { grid-template-columns: 118px 1fr 40px; }
+}
+
+.top-actions { display: grid; gap: 12px; justify-items: end; }
+.reading { display: flex; justify-content: space-between; gap: 14px; background: #f2ecdf; border: 1px solid #ddd2c2; border-radius: 9px; padding: 10px 12px; }
+.reading span { color: #68756f; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
+.diagnostic { margin: 8px 0 0; color: #52615d; font-size: 13px; line-height: 1.45; }
+.diagnostic.warning { color: #9a3412; }
+.segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.segmented button.active { background: #063f3d; border-color: #063f3d; color: white; font-weight: 700; }
+.select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.select-grid label { display: grid; gap: 6px; font-size: 14px; }
+select, .save-row input { border: 1px solid #c9beb0; background: white; border-radius: 8px; padding: 8px 10px; color: #17201e; }
+.file-button { display: inline-block; border: 1px solid #c9beb0; background: #fffdf8; border-radius: 8px; padding: 8px 11px; cursor: pointer; }
+.file-button:hover { border-color: #109489; color: #0b6f66; }
+.file-button input { display: none; }
+.save-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.saved-list { display: grid; gap: 7px; margin-top: 10px; }
+.saved-list > div { display: grid; grid-template-columns: 1fr auto; gap: 7px; }
+.saved-list > div button:first-child { text-align: left; }
+.export-tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.variant-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.variant-card { display: grid; gap: 8px; justify-items: center; padding: 12px; background: white; }
+.variant-card span { font-weight: 800; color: #33413d; }
+.variant-card .kutakshar-svg { width: min(150px, 100%); height: 300px; filter: none; }
+.animated-part { opacity: 0; animation: kutakshar-reveal .7s ease forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes kutakshar-reveal { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }
+button:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 920px) {
+  .top-actions { justify-items: start; margin-top: 14px; }
+  .variant-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .export-tools { justify-content: flex-start; }
 }
