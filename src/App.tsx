@@ -34,7 +34,7 @@ interface SavedProject extends ProjectState {
 }
 
 const CLEAN_STACKED: Partial<KutaksharSettings> = {
-  step: 60, diagonal: 0, stretch: 1.15, squeeze: 0.95, stemLength: 90, stemStagger: 0,
+  step: 56, diagonal: 0, stretch: 1.1, squeeze: 0.95, stemLength: 90, stemStagger: 0,
   columnGap: 42, autoSpacing: false, backboneStyle: 'interwoven', glyphSet: 'standard',
   headBar: false, color: '#6d1028', background: '#fffaf0',
 };
@@ -158,11 +158,11 @@ function KutaksharSvg({
       {settings.backboneStyle === 'interwoven' && (
         <defs>
           {layout.items.map((item) => (
-            <clipPath key={`clip-${item.index}`} id={`kutakshar-clip-${item.index}`}>
-              <rect x={item.bbox.x - 24} y={item.stemTop + (item.indexInWord === 0 ? 11.4 * settings.stretch : 11.4 * settings.stretch)}
-                width={Math.max(20, item.xRight - item.bbox.x + (item.indexInWord === 1 ? 42 : 9))}
-                height={420} />
-            </clipPath>
+            <mask key={`mask-${item.index}`} id={`kutakshar-mask-${item.index}`} maskUnits="userSpaceOnUse" x="0" y="0" width={layout.width} height={layout.height}>
+              <rect x="0" y="0" width={layout.width} height={layout.height} fill="white" />
+              <rect x={item.bbox.x - 30} y={item.stemTop - 10} width={item.width + 80} height={11.4 * settings.stretch + 10} fill="black" />
+              <rect x={item.xRight - 15} y={item.stemTop} width={19} height={420} fill="black" />
+            </mask>
           ))}
           {layout.items.filter((item) => item.indexInWord === 0).map((item) => (
             <clipPath key={`head-clip-${item.index}`} id={`kutakshar-head-clip-${item.index}`}>
@@ -215,7 +215,7 @@ function KutaksharSvg({
               width={item.bbox.width + 10} height={item.bbox.height + 6} fill="none"
               stroke="#d97706" strokeWidth="1.5" strokeDasharray="5 5" />
           )}
-          <g clipPath={settings.backboneStyle === 'interwoven' ? `url(#kutakshar-clip-${item.index})` : undefined}>
+          <g mask={settings.backboneStyle === 'interwoven' ? `url(#kutakshar-mask-${item.index})` : undefined}>
           <text x="0" y="0" textAnchor="end" fontSize={FONT_SIZE} fill={item.color}
             style={{ fontFeatureSettings: feature }}
             transform={`translate(${item.xRight} ${item.baseline}) rotate(${item.rotation}) scale(${settings.squeeze * item.scale} ${settings.stretch * item.scale})`}>
