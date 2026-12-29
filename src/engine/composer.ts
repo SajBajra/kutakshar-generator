@@ -175,7 +175,7 @@ export function layoutKutakshar(
         rotation: offset.rotation ?? 0,
         color: offset.color ?? settings.color,
         stemVisible: settings.backboneStyle !== 'none' && !offset.hideStem,
-        stemX: settings.backboneStyle === 'interwoven' ? xRight - 8 * scale + 14 + indexInWord * 18 : xRight - 13 * scale,
+        stemX: settings.backboneStyle === 'interwoven' ? xRight - 8 * scale + 10 + indexInWord * 15 : xRight - 13 * scale,
         stemTop,
         stemBottom: stemTop + stemLength,
       });
