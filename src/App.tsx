@@ -214,6 +214,17 @@ function KutaksharSvg({
                 transform={`translate(${ox} ${unit.head.item.baseline}) scale(0.1 -0.1)`} />;
             })}
           </g>
+          {unit.bodies.map((item) => (
+            <g key={`unit-body-${item.index}`} mask={`url(#kutakshar-mask-${item.index})`}
+              onClick={onSelect ? () => onSelect(item.index) : undefined}>
+              {bankParts(item.syllable.devanagari)?.map((part) => {
+                const axis = item.xRight - 15;
+                const ox = axis - stemLeftUnits(bankParts(item.syllable.devanagari)![0].glyph) * 0.1 + (part.matra ? 2 : 0);
+                return <path key={`unit-body-${item.index}-${part.name}`} d={part.glyph.d} fill={item.color} fillRule="evenodd"
+                  transform={`translate(${ox} ${item.baseline + (part.matra ? 0.9 : 0)}) scale(0.1 -0.1)`} />;
+              })}
+            </g>
+          ))}
         </g>
       ))}
       {layout.headBars.map((bar, index) => (
@@ -221,7 +232,7 @@ function KutaksharSvg({
           points={`${bar.x1},${bar.y + 3} ${bar.x1 + 14},${bar.y} ${bar.x2},${bar.y} ${bar.x2},${bar.y + 7} ${bar.x1 + 10},${bar.y + 7}`}
           fill={settings.color} />
       ))}
-      {layout.items.map((item) => (
+      {layout.items.filter((item) => settings.backboneStyle !== 'interwoven').map((item) => (
         <g key={`glyph-${item.index}`} data-animated-index={item.index} className={animated ? 'animated-part' : undefined}
           style={animated ? { animationDelay: `${item.index * 0.12}s` } : undefined}
           onClick={onSelect ? () => onSelect(item.index) : undefined}>
